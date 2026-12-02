@@ -8,6 +8,7 @@
 #include "audio_output.h"
 #include "fm1_audio_io.h"
 #include "smk37_controls.h"
+#include "seq37/seq37.h"
 #include <string.h>
 #include <stdlib.h>
 
@@ -230,6 +231,7 @@ EXPORT("sim_boot") void sim_boot(unsigned clear)
         ++flash_revision;
     }
     smk37_mode=0;
+    seq37_init();
     memset(&controls, 0, sizeof controls); controls.battery = 900; controls.knob = 1023;
     memset(leds, 0, sizeof leds); memset(previous, 0, sizeof previous);
     capture_read = capture_write = capture_on = midi_busy = 0; midi_ready = 7; midi_source = FM1_MIDI_USB;
@@ -414,6 +416,7 @@ EXPORT("sim_render") const float *sim_render(void)
     while (midi_read != midi_write) {
         send(midi[midi_read].data, midi[midi_read].count); midi_read = (midi_read + 1) % MIDI_QUEUE;
     }
+    seq37_render(FM1_BLOCK_FRAMES);
     (void)fm1_engine_render(previous, FM1_BLOCK_FRAMES);
     fm1_output_mix(previous);
     frames += FM1_BLOCK_FRAMES; uint32_t next = (uint32_t)(frames * 1000U / 44100U);

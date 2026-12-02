@@ -3,6 +3,7 @@
 #include "fm1_gpio.h"
 #include "fm1_engine_control.h"
 #include "audio_output.h"
+#include "seq37/seq37.h"
 #include <string.h>
 
 #define DMA_ALIGNED __attribute__((aligned(32)))
@@ -39,6 +40,8 @@ FM1_AUDIO_CODE __attribute__((interrupt(""))) void fm1_audio_irq(void)
     if (interval < block_ticks - (block_ticks >> 3)) { ++statistics.short_intervals; return; }
     if (interval > block_ticks + (block_ticks >> 3)) { ++statistics.overruns; return; }
     half = fm1_audio_free_half();
+    /* SEQ37 clock: one call per accepted block, before the instrument. */
+    seq37_render(FM1_BLOCK_FRAMES);
     /* The library renders the instrument; APP mixes external audio. */
     if (fm1_engine_render(rendered, FM1_BLOCK_FRAMES) != 0) {
         ++statistics.overruns;

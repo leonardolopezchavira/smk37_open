@@ -2,6 +2,7 @@
  * Physical controls shared by Pro, Elite, host tests and the workbench. */
 #include "smk37_controls.h"
 #include "instrument.h"
+#include "seq37/seq37.h"
 #include <string.h>
 
 struct held_note { uint8_t note, channel; };
@@ -185,6 +186,8 @@ static void fader(unsigned id,unsigned value)
 
 void smk37_control_event(unsigned kind,unsigned id,int value)
 {
+    /* SEQ37 sees every event first and keeps the ones its mode uses. */
+    if(seq37_control_event(kind,id,value))return;
     if(kind==SMK37_KEY && id<37) {
         if(!value)release(&held_notes[id]);
         else {
@@ -314,6 +317,7 @@ unsigned smk37_pad_aftertouch(void)
 { return channel_pressure[groove_midi_input_channel(smk37_performance_track(1))]; }
 uint32_t smk37_pad_color(unsigned pad,unsigned lit)
 {
+    if(seq37_active())return seq37_pad_color(pad);
     if(smk37_shift()) {
         if(pad<8)return pad==smk37_screen_track()?0x183030:0x041010;
         if(groove_track_role(pad-8)==GROOVE_TRACK_OFF)return 0x040404;
