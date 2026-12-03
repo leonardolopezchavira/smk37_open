@@ -118,11 +118,6 @@ SEQ37_SMALL static void live_release(unsigned key)
     live[key] = NO_NOTE;
     if (live_count) --live_count;
 }
-SEQ37_SMALL static void live_release_all(void)
-{
-    for (unsigned k = 0; k < KEYS; ++k) live_release(k);
-    live_count = 0;
-}
 
 SEQ37_SMALL static void add_note(struct seq37_step *s, unsigned note, unsigned velocity)
 {
@@ -229,7 +224,8 @@ SEQ37_SMALL static void enter(void)
 SEQ37_SMALL static void leave(void)
 {
     seq37_stop();
-    live_release_all();
+    /* Keys still held keep sounding; their note-offs follow the physical
+     * releases, which SEQ37 keeps taking after it has left (see below). */
     held_pads = written_pads = 0;
     active = 0;
     swallow_play = 1;
@@ -253,7 +249,11 @@ SEQ37_SMALL int seq37_control_event(unsigned kind, unsigned id, int value)
         if (value) { if (seq37_running()) seq37_stop(); else seq37_start(); }
         return 1;
     }
-    if (!active) return 0;
+    if (!active) {
+        /* A key held across the exit is still ours until it is released. */
+        if (kind == SMK37_KEY && !value && id < KEYS && (live[id] & 0xffU)) { live_release(id); return 1; }
+        return 0;
+    }
     switch (kind) {
     case SMK37_KEY:
         if (id < KEYS) { if (value) key_down(id, (unsigned)value); else live_release(id); }

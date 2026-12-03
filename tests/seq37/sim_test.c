@@ -178,6 +178,24 @@ int main(int argc, char **argv)
     count = 0; event(SMK37_KEY, 12, 100); render(4); event(SMK37_KEY, 12, 0); render(4);
     CHECK(port_count(FM1_MIDI_USB, 0x90, 60) == 1, "stock keyboard output did not resume");
 
+    /* A key held while leaving keeps sounding until it is released, and its
+     * release goes out once, from SEQ37, not as a stray stock note-off. */
+    event(SMK37_BUTTON, 0, 1); event(SMK37_BUTTON, 16, 1); render(2);
+    event(SMK37_BUTTON, 16, 0); event(SMK37_BUTTON, 0, 0); render(20);
+    CHECK(seq37_active(), "SHIFT+PLAY did not re-enter SEQ37");
+    count = 0; event(SMK37_KEY, 19, 100); render(4);
+    event(SMK37_BUTTON, 0, 1); event(SMK37_BUTTON, 16, 1); render(2);
+    event(SMK37_BUTTON, 16, 0); event(SMK37_BUTTON, 0, 0); render(40);
+    CHECK(!seq37_active(), "SHIFT+PLAY did not leave SEQ37 the second time");
+    CHECK(port_count(FM1_MIDI_USB, 0x91, 67) == 1, "held key did not sound");
+    CHECK(port_count(FM1_MIDI_USB, 0x81, 67) == 0, "held key was cut when leaving");
+    event(SMK37_KEY, 19, 0); render(8);
+    CHECK(port_count(FM1_MIDI_USB, 0x81, 67) == 1, "held key release did not send one note-off");
+    CHECK(port_count(FM1_MIDI_USB, 0x80, 67) == 0, "stock sent a note-off for a key it never played");
+    CHECK(balanced(FM1_MIDI_USB), "notes unbalanced after leaving with a held key");
+    count = 0; event(SMK37_KEY, 12, 100); render(4); event(SMK37_KEY, 12, 0); render(4);
+    CHECK(port_count(FM1_MIDI_USB, 0x90, 60) == 1, "stock keyboard output after a held-key exit");
+
     printf(failures ? "sim: %d FAILED\n" : "sim: all tests passed\n", failures);
     return failures != 0;
 }

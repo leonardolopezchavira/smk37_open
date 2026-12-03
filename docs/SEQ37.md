@@ -22,7 +22,7 @@ top-left panel button; SMK37 OPEN's code and simulator call it SHIFT, so
 | Pad tap | Step on or off. An empty step is filled with the last chord you played (C4 until you play one) |
 | Hold pad + play keys | Writes the keys into that step as a chord, with their velocities. Hold several pads to write them together |
 | KNOB BANK + pad | Clear the step |
-| Keys | Play live on the sequencer's MIDI channel |
+| Keys | Play live on the sequencer's MIDI channel. Keys you hold while leaving SEQ37 keep sounding until you release them |
 | OCT − / OCT + | Keyboard octave (−3 to +3) |
 | Encoder 1 | Tempo, 1 BPM per detent (hold KNOB BANK: 0.1 BPM), 30 to 300 BPM |
 | Encoder 2 | Gate length, 5 % per detent (hold KNOB BANK: 1 %) |
@@ -131,7 +131,7 @@ the same way.
    PLAY: four C4 notes per bar on channel 1.
 3. Hold pad 5 and play a chord: the pad and screen show it, and it plays.
 4. A synth or DAW synced to MIDI clock follows encoder 1.
-5. Leave with KNOB BANK + PLAY: no hanging notes, and the stock instrument works.
+5. Leave with KNOB BANK + PLAY while holding keys: the sequence stops, held keys sound until released, nothing hangs, and the stock instrument works.
 6. Let it play for a few minutes. If you hear hiccups, note whether they
    line up with the stock project autosave.
 
