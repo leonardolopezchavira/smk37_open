@@ -12,24 +12,24 @@ back when you leave the mode.
 
 ## Controls
 
-**SHIFT + PLAY** enters SEQ37 and leaves it again. SHIFT is SMK37 OPEN's
-name for the leftmost panel button (the one paired with FADER BANK); the
-panel may print a different label on it.
+**KNOB BANK + PLAY** enters SEQ37 and leaves it again. KNOB BANK is the
+top-left panel button; SMK37 OPEN's code and simulator call it SHIFT, so
+"SHIFT" below always means KNOB BANK.
 
 | Control | In SEQ37 |
 | --- | --- |
 | PLAY | Start from step 1 / stop |
 | Pad tap | Step on or off. An empty step is filled with the last chord you played (C4 until you play one) |
 | Hold pad + play keys | Writes the keys into that step as a chord, with their velocities. Hold several pads to write them together |
-| SHIFT + pad | Clear the step |
+| KNOB BANK + pad | Clear the step |
 | Keys | Play live on the sequencer's MIDI channel |
 | OCT − / OCT + | Keyboard octave (−3 to +3) |
-| Encoder 1 | Tempo, 1 BPM per detent (SHIFT: 0.1 BPM), 30 to 300 BPM |
-| Encoder 2 | Gate length, 5 % per detent (SHIFT: 1 %) |
+| Encoder 1 | Tempo, 1 BPM per detent (hold KNOB BANK: 0.1 BPM), 30 to 300 BPM |
+| Encoder 2 | Gate length, 5 % per detent (hold KNOB BANK: 1 %) |
 | Encoder 3 | MIDI channel 1 to 16 |
 | Encoder 4 | Pattern length 1 to 16 steps |
 | Encoder 5 | Velocity of the selected step (the last pad you touched) |
-| Encoder 6 | Transpose the selected step by a semitone (SHIFT: an octave) |
+| Encoder 6 | Transpose the selected step by a semitone (hold KNOB BANK: an octave) |
 | Encoder 8 | MASTER volume, unchanged |
 
 Encoders are numbered left to right. Faders, wheels, the pedal and pad
@@ -126,12 +126,12 @@ the same way.
 
 ### Hardware checks
 
-1. SHIFT + PLAY shows the SEQ37 page and the pads turn dark blue/grey.
+1. KNOB BANK + PLAY shows the SEQ37 page and the pads turn dark blue/grey.
 2. Tap pads 1, 5, 9, 13, connect a synth over USB or the TRS jack, press
    PLAY: four C4 notes per bar on channel 1.
 3. Hold pad 5 and play a chord: the pad and screen show it, and it plays.
 4. A synth or DAW synced to MIDI clock follows encoder 1.
-5. Leave with SHIFT + PLAY: no hanging notes, and the stock instrument works.
+5. Leave with KNOB BANK + PLAY: no hanging notes, and the stock instrument works.
 6. Let it play for a few minutes. If you hear hiccups, note whether they
    line up with the stock project autosave.
 

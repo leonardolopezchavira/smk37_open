@@ -89,9 +89,9 @@ static void seq37_help(void)
     erase(0, 184, 240, 56);
     paint_fill(0, 184, 240, 1, PANEL);
     dim_text(6, 190, "PAD: STEP ON/OFF  HOLD PAD+KEYS: NOTES");
-    dim_text(6, 201, "SHIFT+PAD: CLEAR   PLAY: START/STOP");
+    dim_text(6, 201, "KNOB BANK+PAD: CLEAR  PLAY: START/STOP");
     dim_text(6, 212, "KNOBS: BPM GATE CH LEN VEL PITCH");
-    dim_text(6, 223, "OCT -/+: KEYS    SHIFT+PLAY: EXIT");
+    dim_text(6, 223, "OCT -/+: KEYS  KNOB BANK+PLAY: EXIT");
     if (seq37_frame.lost) color_text(6, 232, "MIDI QUEUE FULL - NOTES DROPPED", AMBER);
 }
 static void (*const seq37_sections[SEQ37_SECTIONS])(void) = {

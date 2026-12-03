@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only WITH GPL-3.0-linking-exception */
 /* SEQ37 panel mode: physical controls, live keys and MIDI delivery.
+ * "SHIFT" is physical button 0, printed KNOB BANK on the SMK-37 PRO.
  *
  * Controls while SEQ37 is active (SHIFT + PLAY enters and leaves):
  *   PLAY            start from step 1 / stop
@@ -10,7 +11,7 @@
  *   SHIFT + pad     clear the step
  *   OCT - / OCT +   keyboard octave
  *   Encoders 1-6    tempo, gate, MIDI channel, length, step velocity,
- *                   step transpose (left to right). SHIFT gives fine tempo
+ *                   step transpose (left to right). KNOB BANK (SHIFT) gives fine tempo
  *                   and octave transpose. Encoder 8 stays MASTER volume.
  *   Keys            always play live on the sequencer's MIDI channel. */
 #include "seq37.h"
