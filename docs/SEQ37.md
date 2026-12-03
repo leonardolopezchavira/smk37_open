@@ -120,6 +120,15 @@ Every build replaces that page with a "Build incomplete" placeholder until a
 update loader: end Chrome, reopen the page, Connect, confirm the model, and
 the update resumes.
 
+**Boot-safe file (experimental, not yet tested on hardware).**
+`python tools/Make-BootSafe.py build\pro\generated\SMK37_PRO_OPEN.fwsc`
+checks the package and writes `SMK37_PRO_OPEN_APP_AT_0x4000.bin`: the
+firmware without its first 16 KiB (boot program and boot settings). Written
+at Flash address 0x4000 with a raw Flash tool, it updates the application and
+leaves an installed bootloader such as m-bootloader in place. The boot
+settings left in place are then V16's, which differ from Open's only in
+power-rail and debug-UART entries (VDDIO, DVDD, DCDC14 / UTBD, VLVD).
+
 ### First-build checks
 
 1. The build passes its own checks (`build\pro\firmware-report.json` has
