@@ -7,7 +7,11 @@
 FM1_DSP_CODE void groove_fm_factory(uint8_t patch[156], unsigned program)
 {
     uint8_t raw[128], stack[FACTORY_STACK];
-    unsigned voice=program%128U, out=0;
+    /* SEQ37 keeps only factory group A (see tools/Pack-Factory.py --voices)
+     * so the sequencer fits the firmware image; other groups repeat it
+     * unless a saved user bank replaces them. */
+    enum { VOICES = sizeof factory_offsets / sizeof factory_offsets[0] - 1 };
+    unsigned voice=program%VOICES, out=0;
     for(unsigned i=factory_offsets[voice];i<factory_offsets[voice+1];++i) {
         unsigned depth=0;stack[depth++]=factory_tokens[i];
         do {

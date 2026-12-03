@@ -19,6 +19,10 @@
 #include "fm1.h"
 #include "fm1_block.h"
 
+/* The firmware image is close to its fixed Flash limit, so SEQ37 code is
+ * optimised for size (the same attribute the stock app uses). */
+#define SEQ37_SMALL __attribute__((minsize))
+
 enum {
     SEQ37_STEPS = 16,           /* steps per pattern (milestone 1) */
     SEQ37_NOTES = 16,           /* notes per step */

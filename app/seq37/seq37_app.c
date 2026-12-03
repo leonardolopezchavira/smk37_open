@@ -40,11 +40,11 @@ static uint8_t sounding[16][128];
 struct retry { uint8_t status, note; };
 static struct { struct retry item[RETRY]; uint8_t read, write; } retries[3];
 
-static unsigned out_ports(void) { return fm1_midi_output_ports() & fm1_midi_ready_ports() & 7U; }
+SEQ37_SMALL static unsigned out_ports(void) { return fm1_midi_output_ports() & fm1_midi_ready_ports() & 7U; }
 
 /* Send one complete message to every ready output. A note-off that a busy
  * port refuses is kept and retried, so a congested port cannot hang a note. */
-static void send_all(uint8_t status, uint8_t a, uint8_t b)
+SEQ37_SMALL static void send_all(uint8_t status, uint8_t a, uint8_t b)
 {
     const uint8_t message[3] = {status, a, b};
     unsigned ports = out_ports();
@@ -60,7 +60,7 @@ static void send_all(uint8_t status, uint8_t a, uint8_t b)
         }
     }
 }
-static void flush_retries(void)
+SEQ37_SMALL static void flush_retries(void)
 {
     unsigned ports = out_ports();
     for (unsigned p = 0; p < 3; ++p) {
@@ -73,21 +73,21 @@ static void flush_retries(void)
         }
     }
 }
-static void note_on(unsigned ch, unsigned note, unsigned velocity)
+SEQ37_SMALL static void note_on(unsigned ch, unsigned note, unsigned velocity)
 {
     uint8_t *count = &sounding[ch & 15U][note & 127U];
     if (*count) send_all((uint8_t)(0x80U | ch), (uint8_t)note, 0); /* retrigger */
     send_all((uint8_t)(0x90U | ch), (uint8_t)note, (uint8_t)(velocity ? velocity : 1U));
     if (*count < 255) ++*count;
 }
-static void note_off(unsigned ch, unsigned note)
+SEQ37_SMALL static void note_off(unsigned ch, unsigned note)
 {
     uint8_t *count = &sounding[ch & 15U][note & 127U];
     if (!*count) return;
     if (--*count == 0) send_all((uint8_t)(0x80U | ch), (uint8_t)note, 0);
 }
 
-void seq37_poll(void)
+SEQ37_SMALL void seq37_poll(void)
 {
     flush_retries();
     if (release_clock && !seq37_running()) {
@@ -110,20 +110,20 @@ void seq37_poll(void)
     }
 }
 
-static void live_release(unsigned key)
+SEQ37_SMALL static void live_release(unsigned key)
 {
     if (key >= KEYS || !(live[key] & 0xffU)) return;
     note_off(live[key] >> 8, (live[key] & 0xffU) - 1U);
     live[key] = NO_NOTE;
     if (live_count) --live_count;
 }
-static void live_release_all(void)
+SEQ37_SMALL static void live_release_all(void)
 {
     for (unsigned k = 0; k < KEYS; ++k) live_release(k);
     live_count = 0;
 }
 
-static void add_note(struct seq37_step *s, unsigned note, unsigned velocity)
+SEQ37_SMALL static void add_note(struct seq37_step *s, unsigned note, unsigned velocity)
 {
     for (unsigned i = 0; i < s->count; ++i)
         if (s->note[i] == note) { s->velocity[i] = (uint8_t)velocity; return; }
@@ -133,7 +133,7 @@ static void add_note(struct seq37_step *s, unsigned note, unsigned velocity)
     ++s->count;
 }
 
-static void key_down(unsigned key, unsigned velocity)
+SEQ37_SMALL static void key_down(unsigned key, unsigned velocity)
 {
     int value = 48 + (int)key + 12 * octave;
     if (value < 0 || value > 127) return;
@@ -156,7 +156,7 @@ static void key_down(unsigned key, unsigned velocity)
     }
 }
 
-static void pad_down(unsigned pad)
+SEQ37_SMALL static void pad_down(unsigned pad)
 {
     held_pads |= (uint16_t)(1U << pad);
     cursor = (uint8_t)pad;
@@ -167,7 +167,7 @@ static void pad_down(unsigned pad)
         written_pads |= (uint16_t)(1U << pad); /* release must not toggle */
     }
 }
-static void pad_up(unsigned pad)
+SEQ37_SMALL static void pad_up(unsigned pad)
 {
     unsigned bit = 1U << pad;
     if (!(held_pads & bit)) return;
@@ -180,8 +180,8 @@ static void pad_up(unsigned pad)
     else seq37_step_write(pad, &last_chord);
 }
 
-static int clamp(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
-static void encoder(unsigned id, int delta)
+SEQ37_SMALL static int clamp(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
+SEQ37_SMALL static void encoder(unsigned id, int delta)
 {
     struct seq37_step s;
     switch (id) {
@@ -209,7 +209,7 @@ static void encoder(unsigned id, int delta)
     }
 }
 
-static void enter(void)
+SEQ37_SMALL static void enter(void)
 {
     /* Release everything the stock panel holds, then stop its transport so
      * only SEQ37 drives the MIDI outputs. The pattern of the stock project
@@ -225,7 +225,7 @@ static void enter(void)
     active = 1;
     seq37_engaged = 1; /* mute the stock clock; SEQ37 sends its own */
 }
-static void leave(void)
+SEQ37_SMALL static void leave(void)
 {
     seq37_stop();
     live_release_all();
@@ -236,7 +236,7 @@ static void leave(void)
     release_clock = 1;
 }
 
-int seq37_control_event(unsigned kind, unsigned id, int value)
+SEQ37_SMALL int seq37_control_event(unsigned kind, unsigned id, int value)
 {
     if (kind == SMK37_BUTTON && id == BUTTON_SHIFT) {
         shift = value != 0;
@@ -273,9 +273,9 @@ int seq37_control_event(unsigned kind, unsigned id, int value)
     }
 }
 
-unsigned seq37_active(void) { return active; }
+SEQ37_SMALL unsigned seq37_active(void) { return active; }
 
-uint32_t seq37_pad_color(unsigned pad)
+SEQ37_SMALL uint32_t seq37_pad_color(unsigned pad)
 {
     if (pad >= SEQ37_STEPS) return 0;
     struct seq37_step s;
@@ -291,7 +291,7 @@ uint32_t seq37_pad_color(unsigned pad)
     return 0x020204;
 }
 
-void seq37_view(struct seq37_view *v)
+SEQ37_SMALL void seq37_view(struct seq37_view *v)
 {
     if (!v) return;
     memset(v, 0, sizeof *v);
@@ -310,7 +310,7 @@ void seq37_view(struct seq37_view *v)
     v->lost = seq37_lost();
 }
 
-void seq37_init(void)
+SEQ37_SMALL void seq37_init(void)
 {
     seq37_core_init();
     active = shift = swallow_play = cursor = release_clock = 0;

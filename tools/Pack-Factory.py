@@ -5,6 +5,9 @@ from pathlib import Path
 import argparse,hashlib,re
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--check',action='store_true')
+# SEQ37: the firmware image limit leaves room for factory group A only.
+# Saved user banks still take precedence for all four groups.
+parser.add_argument('--voices',type=int,default=32)
 args=parser.parse_args()
 root=Path(__file__).resolve().parents[1]
 raw=bytes(int(v,16) for v in re.findall(r'0x([0-9a-f]{2})',(root/'app/factory_dx7.inc').read_text()))
@@ -45,9 +48,11 @@ def array(name,values,kind):
     return 'static const '+kind+' '+name+'['+str(len(values))+'] = {\n'+''.join('    '+','.join(map(str,values[i:i+16]))+',\n' for i in range(0,len(values),16))+'};\n'
 text+=f'enum {{ FACTORY_STACK = {max(depth)+1} }};\n'
 text+=array('factory_pairs',[v for pair in pairs for v in pair],'uint8_t')
-text+=array('factory_offsets',offsets,'uint16_t')
-text+=array('factory_tokens',packed,'uint8_t')
+keep=args.voices
+assert 1<=keep<=128
+text+=array('factory_offsets',offsets[:keep+1],'uint16_t')
+text+=array('factory_tokens',packed[:offsets[keep]],'uint8_t')
 target=root/'app/factory_dx7_packed.inc'
 if args.check:assert target.read_text()==text,'Regenerate factory_dx7_packed.inc'
 else:target.write_text(text,encoding='utf-8',newline='\n')
-print(f'PASS 128 voices: {len(raw)} -> {len(packed)+len(offsets)*2+len(pairs)*2} ROM bytes; decode stack {max(depth)+1} bytes; exact roundtrip')
+print(f'PASS {keep} of 128 voices: {keep*128} -> {offsets[keep]+(keep+1)*2+len(pairs)*2} ROM bytes; decode stack {max(depth)+1} bytes; exact roundtrip')

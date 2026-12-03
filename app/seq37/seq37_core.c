@@ -50,7 +50,7 @@ static volatile uint32_t queue_write, lost;
 static volatile uint32_t queue_read; /* control-written */
 static uint32_t queue[SEQ37_QUEUE];
 
-static FM1_AUDIO_CODE int push(unsigned status, unsigned note, unsigned velocity)
+SEQ37_SMALL static FM1_AUDIO_CODE int push(unsigned status, unsigned note, unsigned velocity)
 {
     uint32_t w = queue_write;
     if (w - queue_read >= SEQ37_QUEUE) { ++lost; return -1; }
@@ -60,7 +60,7 @@ static FM1_AUDIO_CODE int push(unsigned status, unsigned note, unsigned velocity
     return 0;
 }
 
-static FM1_AUDIO_CODE void remove_active(unsigned index)
+SEQ37_SMALL static FM1_AUDIO_CODE void remove_active(unsigned index)
 {
     /* Field copies: no libc memmove/struct-copy call from the interrupt. */
     for (unsigned i = index; i + 1U < active_count; ++i) {
@@ -73,7 +73,7 @@ static FM1_AUDIO_CODE void remove_active(unsigned index)
 
 /* Release every note whose gate has expired. A note-off that does not fit
  * the ring stays at zero ticks and is retried on the next tick or block. */
-static FM1_AUDIO_CODE void release_due(unsigned all)
+SEQ37_SMALL static FM1_AUDIO_CODE void release_due(unsigned all)
 {
     for (unsigned i = 0; i < active_count;) {
         if (all || active[i].ticks == 0) {
@@ -83,7 +83,7 @@ static FM1_AUDIO_CODE void release_due(unsigned all)
     }
 }
 
-static FM1_AUDIO_CODE void trigger(unsigned index)
+SEQ37_SMALL static FM1_AUDIO_CODE void trigger(unsigned index)
 {
     const struct seq37_step *s = &steps[index];
     published_step = (uint8_t)index;
@@ -117,7 +117,7 @@ static FM1_AUDIO_CODE void trigger(unsigned index)
     }
 }
 
-static FM1_AUDIO_CODE void advance(void)
+SEQ37_SMALL static FM1_AUDIO_CODE void advance(void)
 {
     for (unsigned i = 0; i < active_count; ++i)
         if (active[i].ticks) --active[i].ticks;
@@ -132,7 +132,7 @@ static FM1_AUDIO_CODE void advance(void)
     trigger(next);
 }
 
-FM1_AUDIO_CODE void seq37_render(unsigned frames)
+SEQ37_SMALL FM1_AUDIO_CODE void seq37_render(unsigned frames)
 {
     uint32_t sequence = request_sequence;
     if (sequence != request_seen) {
@@ -161,7 +161,7 @@ FM1_AUDIO_CODE void seq37_render(unsigned frames)
     }
 }
 
-void seq37_core_init(void)
+SEQ37_SMALL void seq37_core_init(void)
 {
     memset(steps, 0, sizeof steps);
     tempo = 1200; gate_percent = 50; gate_ticks = SEQ37_STEP_TICKS / 2;
@@ -171,27 +171,27 @@ void seq37_core_init(void)
     published_running = published_step = 0;
     queue_read = queue_write = lost = 0;
 }
-static void post_request(unsigned kind)
+SEQ37_SMALL static void post_request(unsigned kind)
 {
     request_kind = (uint8_t)kind;
     SEQ37_BARRIER();
     request_sequence = request_sequence + 1U;
 }
-void seq37_start(void) { post_request(REQUEST_START); }
-void seq37_stop(void) { post_request(REQUEST_STOP); }
+SEQ37_SMALL void seq37_start(void) { post_request(REQUEST_START); }
+SEQ37_SMALL void seq37_stop(void) { post_request(REQUEST_STOP); }
 /* Reports a pending request immediately so the panel reacts on the press. */
-unsigned seq37_running(void)
+SEQ37_SMALL unsigned seq37_running(void)
 {
     if (request_sequence != request_seen) return request_kind == REQUEST_START;
     return published_running;
 }
-unsigned seq37_play_step(void) { return published_step; }
-void seq37_tempo_set(unsigned tenths)
+SEQ37_SMALL unsigned seq37_play_step(void) { return published_step; }
+SEQ37_SMALL void seq37_tempo_set(unsigned tenths)
 {
     tempo = (uint16_t)(tenths < SEQ37_TEMPO_MIN ? SEQ37_TEMPO_MIN : tenths > SEQ37_TEMPO_MAX ? SEQ37_TEMPO_MAX : tenths);
 }
-unsigned seq37_tempo(void) { return tempo; }
-void seq37_gate_set(unsigned percent)
+SEQ37_SMALL unsigned seq37_tempo(void) { return tempo; }
+SEQ37_SMALL void seq37_gate_set(unsigned percent)
 {
     if (percent < 1) percent = 1;
     if (percent > 100) percent = 100;
@@ -199,20 +199,20 @@ void seq37_gate_set(unsigned percent)
     gate_percent = (uint8_t)percent;
     gate_ticks = (uint8_t)(ticks ? ticks : 1U);
 }
-unsigned seq37_gate(void) { return gate_percent; }
+SEQ37_SMALL unsigned seq37_gate(void) { return gate_percent; }
 void seq37_length_set(unsigned steps_)
 { length = (uint8_t)(steps_ < 1 ? 1 : steps_ > SEQ37_STEPS ? SEQ37_STEPS : steps_); }
-unsigned seq37_length(void) { return length; }
-void seq37_channel_set(unsigned ch) { channel = (uint8_t)(ch & 15U); }
-unsigned seq37_channel(void) { return channel; }
-void seq37_clock_out_set(unsigned on) { clock_out = on != 0; }
-unsigned seq37_clock_out(void) { return clock_out; }
-void seq37_step_read(unsigned step, struct seq37_step *out)
+SEQ37_SMALL unsigned seq37_length(void) { return length; }
+SEQ37_SMALL void seq37_channel_set(unsigned ch) { channel = (uint8_t)(ch & 15U); }
+SEQ37_SMALL unsigned seq37_channel(void) { return channel; }
+SEQ37_SMALL void seq37_clock_out_set(unsigned on) { clock_out = on != 0; }
+SEQ37_SMALL unsigned seq37_clock_out(void) { return clock_out; }
+SEQ37_SMALL void seq37_step_read(unsigned step, struct seq37_step *out)
 {
     if (step >= SEQ37_STEPS || !out) return;
     *out = steps[step];
 }
-void seq37_step_write(unsigned step, const struct seq37_step *in)
+SEQ37_SMALL void seq37_step_write(unsigned step, const struct seq37_step *in)
 {
     if (step >= SEQ37_STEPS || !in) return;
     struct seq37_step *s = &steps[step];
@@ -228,7 +228,7 @@ void seq37_step_write(unsigned step, const struct seq37_step *in)
 }
 void seq37_step_enable(unsigned step, unsigned on)
 { if (step < SEQ37_STEPS) steps[step].on = on != 0; }
-uint32_t seq37_pop(void)
+SEQ37_SMALL uint32_t seq37_pop(void)
 {
     uint32_t r = queue_read;
     if (r == queue_write) return 0;
@@ -238,4 +238,4 @@ uint32_t seq37_pop(void)
     queue_read = r + 1U;
     return event;
 }
-uint32_t seq37_lost(void) { return lost; }
+SEQ37_SMALL uint32_t seq37_lost(void) { return lost; }

@@ -59,6 +59,13 @@ blocks, so step and clock timing is exact on average and quantised to one
 block (2.9 ms). Notes leave the device when the control task next polls
 MIDI, as the stock sequencer's do.
 
+Flash: the firmware image has a fixed size limit (`sdk/Package.cs`) and the
+stock build sits just under it. To make room, SEQ37 code is built for size
+and the built-in DX7 factory voices are reduced to group A (32 voices,
+`tools/Pack-Factory.py --voices 32`). Groups B to D repeat group A unless you
+save your own banks there from the workbench. Net, the image is a little
+smaller than stock.
+
 RAM added: about 5 KiB of static data. No Flash storage is used yet, so the
 pattern is lost at power-off.
 
