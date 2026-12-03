@@ -12,7 +12,9 @@ back when you leave the mode.
 
 ## Controls
 
-**SHIFT + PLAY** enters SEQ37 and leaves it again.
+**SHIFT + PLAY** enters SEQ37 and leaves it again. SHIFT is SMK37 OPEN's
+name for the leftmost panel button (the one paired with FADER BANK); the
+panel may print a different label on it.
 
 | Control | In SEQ37 |
 | --- | --- |
@@ -104,6 +106,13 @@ $env:FM1_SOURCE_URL = 'https://github.com/<you>/smk37_open/archive/refs/heads/<b
 ```
 
 Back up projects, voices and samples first, as for any update.
+
+**Tested alternative (2026-12-03): M-VAVE's M-Flasher.** On one Windows PC
+Chrome froze while the browser updater waited for the keyboard to reconnect.
+Flashing `build\pro\generated\SMK37_PRO_OPEN.fwsc` (made by the
+`-FirmwareOnly` build) with M-VAVE's M-Flasher worked, including the first
+migration from stock V16. To go back, flash `sdk\firmware\SMK37-Pro-V16.fwsc`
+the same way.
 
 ### First-build checks
 
