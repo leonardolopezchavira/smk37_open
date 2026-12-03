@@ -107,12 +107,18 @@ $env:FM1_SOURCE_URL = 'https://github.com/<you>/smk37_open/archive/refs/heads/<b
 
 Back up projects, voices and samples first, as for any update.
 
-**Tested alternative (2026-12-03): M-VAVE's M-Flasher.** On one Windows PC
-Chrome froze while the browser updater waited for the keyboard to reconnect.
-Flashing `build\pro\generated\SMK37_PRO_OPEN.fwsc` (made by the
-`-FirmwareOnly` build) with M-VAVE's M-Flasher worked, including the first
-migration from stock V16. To go back, flash `sdk\firmware\SMK37-Pro-V16.fwsc`
-the same way.
+**M-Flasher and boot mode (2026-12-03).** Flashing
+`build\pro\generated\SMK37_PRO_OPEN.fwsc` with M-Flasher works, including
+the first migration from stock V16. But the package rewrites the whole Flash
+from address 0, including the boot program, so it replaces M-Flasher's
+m-bootloader (SEQ REC / SEQ PLAY at power-on). Afterwards M-Flasher no longer
+sees the keyboard; update or restore through the updater page above
+(**Restore factory V16** brings back stock, then reinstall m-bootloader).
+Every build replaces that page with a "Build incomplete" placeholder until a
+`--package` build with `FM1_SOURCE_URL` set finishes. If Chrome freezes at
+"Waiting for the update device to reconnect", the keyboard is already in its
+update loader: end Chrome, reopen the page, Connect, confirm the model, and
+the update resumes.
 
 ### First-build checks
 
@@ -125,6 +131,9 @@ the same way.
    `firmware-report.json`, to compare with the stock build.
 
 ### Hardware checks
+
+All six passed on an SMK-37 PRO on 2026-12-03.
+
 
 1. KNOB BANK + PLAY shows the SEQ37 page and the pads turn dark blue/grey.
 2. Tap pads 1, 5, 9, 13, connect a synth over USB or the TRS jack, press
