@@ -1638,8 +1638,12 @@ static __attribute__((noinline, cold, minsize)) void draw_page_body(const struct
                            : "SELECT PAGE  HOME TRACKS";
     hint_draw(hint);
 }
+/* SEQ37 owns the LCD while its panel mode is active (seq37_screen.inc). */
+static unsigned seq37_screen_on;
+static void seq37_page(void);
 static void draw_page(const struct fm1_ble_status *ble)
 {
+    if (seq37_screen_on) { seq37_page(); return; }
     draw_page_body(ble);
     if (shift_visible && !boot_active && (paint_rendering || cache->shortcut_cache != track)) {
         cache->shortcut_cache = track;
@@ -2664,10 +2668,13 @@ controls_done:
     return 1;
 }
 
+#include "seq37/seq37_screen.inc"
+
 void groove_screen_control(void)
 {
     struct fm1_controls controls;
     fm1_controls_read(&controls);
+    if (seq37_screen_poll()) return;
     if (shift_visible != smk37_shift()) {
         shift_visible = smk37_shift();
         saved_cache.shown_page = ~0U;

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only WITH GPL-3.0-linking-exception */
 #include "instrument.h"
 #include "fm1_engine_control.h"
+#include "seq37/seq37.h"
 #include <string.h>
 #ifdef FM1_HOST_TEST
 #include <stdatomic.h>
@@ -166,7 +167,7 @@ FM1_AUDIO_CODE void groove_midi_track_reset(unsigned track)
 { enqueue(track & 1U, track, config.flags & 7U, 0xf6, 0, 0); }
 FM1_AUDIO_CODE void groove_midi_transport(unsigned owner, uint8_t status)
 {
-    if (owner || !(config.flags & CLOCK_OUT) || groove_clock_mode()) return;
+    if (owner || !(config.flags & CLOCK_OUT) || groove_clock_mode() || seq37_engaged) return;
     if (status == 0xfa || status == 0xff) {
         clock_phase = resume_phase = 0; clock_first = resume_first = 1;
         master_running = status == 0xfa;
@@ -183,7 +184,7 @@ FM1_AUDIO_CODE void groove_midi_transport(unsigned owner, uint8_t status)
 }
 FM1_AUDIO_CODE void groove_midi_clock(unsigned owner, unsigned tempo)
 {
-    if (owner || !(config.flags & CLOCK_OUT) || groove_clock_mode()) return;
+    if (owner || !(config.flags & CLOCK_OUT) || groove_clock_mode() || seq37_engaged) return;
     enum { PERIOD = FM1_SAMPLE_RATE * 60U };
     if (clock_first || clock_phase >= PERIOD) {
         if (!clock_first) clock_phase -= PERIOD;
@@ -316,6 +317,7 @@ void groove_midi_poll(void)
         }
         if (!found) break;
     }
+    seq37_poll();
 }
 int groove_midi_local(const uint8_t *m, size_t n)
 {
